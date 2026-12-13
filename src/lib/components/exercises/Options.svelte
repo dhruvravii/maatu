@@ -1,7 +1,7 @@
 <script lang="ts">
 	// Tappable answer choices. Target-language options show romanization + script.
 	import { getPack } from '#lib/core/context.ts';
-	import { settings } from '#lib/core/settings.svelte.ts';
+	import { isScriptFirst, settings } from '#lib/core/settings.svelte.ts';
 
 	let {
 		options,
@@ -26,7 +26,10 @@
 		>
 			<span class="num">{i + 1}</span>
 			<span class="txt">
-				{#if target}
+				{#if target && isScriptFirst(pack.code)}
+					<span class="roman kn">{pack.script.toNative(o)}</span>
+					{#if revealed}<span class="native">{pack.script.formatRoman(o, settings.romanStyle)}</span>{/if}
+				{:else if target}
 					<span class="roman">{pack.script.formatRoman(o, settings.romanStyle)}</span>
 					{#if settings.showScript}<span class="kn native">{pack.script.toNative(o)}</span>{/if}
 				{:else}{o}{/if}

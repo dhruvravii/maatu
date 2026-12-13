@@ -2,7 +2,7 @@
 	// Duolingo-style sentence building from word tiles.
 	import { getPack } from '#lib/core/context.ts';
 	import { createRng } from '#lib/core/random.ts';
-	import { settings } from '#lib/core/settings.svelte.ts';
+	import { isScriptFirst, settings } from '#lib/core/settings.svelte.ts';
 	import CheckBar from './CheckBar.svelte';
 	import Prompt from './Prompt.svelte';
 	import type { ExProps } from './types';
@@ -34,8 +34,8 @@
 	{#each picked as id (id)}
 		{@const t = tiles.find((x) => x.id === id)!}
 		<button class="tile" disabled={done} onclick={() => (picked = picked.filter((p) => p !== id))}>
-			{pack.script.formatRoman(t.text, settings.romanStyle)}
-			{#if settings.showScript}<span class="kn native">{pack.script.toNative(t.text)}</span>{/if}
+			{#if isScriptFirst(pack.code)}<span class="kn">{pack.script.toNative(t.text)}</span>{:else}{pack.script.formatRoman(t.text, settings.romanStyle)}
+				{#if settings.showScript}<span class="kn native">{pack.script.toNative(t.text)}</span>{/if}{/if}
 		</button>
 	{/each}
 </div>
@@ -43,8 +43,8 @@
 <div class="bank">
 	{#each tiles as t (t.id)}
 		<button class="tile" class:used={picked.includes(t.id)} disabled={done || picked.includes(t.id)} onclick={() => (picked = [...picked, t.id])}>
-			{pack.script.formatRoman(t.text, settings.romanStyle)}
-			{#if settings.showScript}<span class="kn native">{pack.script.toNative(t.text)}</span>{/if}
+			{#if isScriptFirst(pack.code)}<span class="kn">{pack.script.toNative(t.text)}</span>{:else}{pack.script.formatRoman(t.text, settings.romanStyle)}
+				{#if settings.showScript}<span class="kn native">{pack.script.toNative(t.text)}</span>{/if}{/if}
 		</button>
 	{/each}
 </div>

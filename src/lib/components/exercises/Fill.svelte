@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { getPack } from '#lib/core/context.ts';
 	import { createRng } from '#lib/core/random.ts';
-	import { settings } from '#lib/core/settings.svelte.ts';
+	import { isScriptFirst, settings } from '#lib/core/settings.svelte.ts';
 	import CheckBar from './CheckBar.svelte';
 	import Options from './Options.svelte';
 	import type { ExProps } from './types';
@@ -12,7 +12,8 @@
 	const [before, after] = $derived(ex.text.split('___'));
 	let chosen = $state<string | null>(null);
 	let done = $state(false);
-	const fmt = (s: string) => pack.script.formatRoman(s, settings.romanStyle);
+	const sf = $derived(isScriptFirst(pack.code));
+	const fmt = (s: string) => (sf ? pack.script.toNative(s) : pack.script.formatRoman(s, settings.romanStyle));
 
 	function check() {
 		done = true;
@@ -23,10 +24,10 @@
 
 <p class="instr">{ex.instruction ?? 'Fill in the blank'}</p>
 <div class="card sentence">
-	<p class="roman">
+	<p class="roman" class:kn={sf}>
 		{fmt(before)}<span class="blank" class:filled={chosen}>{chosen ? fmt(chosen) : ' '}</span>{fmt(after)}
 	</p>
-	{#if settings.showScript && chosen}<p class="kn muted">{pack.script.toNative(ex.text.replace('___', chosen))}</p>{/if}
+	{#if settings.showScript && chosen && !sf}<p class="kn muted">{pack.script.toNative(ex.text.replace('___', chosen))}</p>{/if}
 	<p class="muted en">{ex.en}</p>
 </div>
 <Options {options} target bind:chosen correct={ex.answer} revealed={done} />

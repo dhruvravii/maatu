@@ -1,7 +1,7 @@
 <script lang="ts">
 	// Inline target-language text: native script (if enabled) over romanization. Tap to hear.
 	import { getPack } from '#lib/core/context.ts';
-	import { settings } from '#lib/core/settings.svelte.ts';
+	import { isScriptFirst, settings } from '#lib/core/settings.svelte.ts';
 	import { sayPhrase } from '#lib/core/voice.svelte.ts';
 
 	let { r, n, script: showScript }: { r: string; n?: string; script?: boolean } = $props();
@@ -12,7 +12,8 @@
 </script>
 
 <button type="button" class="t" onclick={() => sayPhrase(pack, { r, n })} title="Tap to hear">
-	<span class="roman">{roman}</span>{#if withScript}<span class="native kn">{native}</span>{/if}
+	{#if isScriptFirst(pack.code)}<span class="roman kn">{native}</span><span class="native">{roman}</span>
+	{:else}<span class="roman">{roman}</span>{#if withScript}<span class="native kn">{native}</span>{/if}{/if}
 </button>
 
 <style>

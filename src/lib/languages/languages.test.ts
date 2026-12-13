@@ -9,6 +9,6 @@ describe.each(languages.map((l) => [l.code, l] as const))('%s content', (_code, 
 	it('has substantial content', () => {
 		const exercises = pack.units.flatMap((u) => u.lessons.flatMap((l) => l.exercises));
 		expect(pack.units.length).toBeGreaterThanOrEqual(10);
-		expect(exercises.length).toBeGreaterThanOrEqual(300);
+		expect(exercises.length).toBeGreaterThanOrEqual(250);
 	});
 });

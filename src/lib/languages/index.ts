@@ -6,8 +6,9 @@
  */
 import type { LanguagePack } from '#lib/core/types.ts';
 import { kannada } from './kn';
+import { tamil } from './ta/index.ts';
 
-const packs: LanguagePack[] = [kannada];
+const packs: LanguagePack[] = [kannada, tamil];
 
 export const languages = packs;
 

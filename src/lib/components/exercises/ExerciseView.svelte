@@ -3,10 +3,13 @@
 	import Build from './Build.svelte';
 	import Dialogue from './Dialogue.svelte';
 	import Fill from './Fill.svelte';
+	import Letter from './Letter.svelte';
 	import Listen from './Listen.svelte';
 	import Match from './Match.svelte';
 	import Mcq from './Mcq.svelte';
+	import Read from './Read.svelte';
 	import Speak from './Speak.svelte';
+	import Spell from './Spell.svelte';
 	import Transform from './Transform.svelte';
 	import TypeAnswer from './TypeAnswer.svelte';
 	import type { ExResult } from './types';
@@ -23,4 +26,7 @@
 {:else if ex.kind === 'fill'}<Fill {ex} {onresult} />
 {:else if ex.kind === 'transform'}<Transform {ex} {onresult} />
 {:else if ex.kind === 'dialogue'}<Dialogue {ex} {onresult} />
+{:else if ex.kind === 'letter'}<Letter {ex} {onresult} />
+{:else if ex.kind === 'read'}<Read {ex} {onresult} />
+{:else if ex.kind === 'spell'}<Spell {ex} {onresult} />
 {/if}

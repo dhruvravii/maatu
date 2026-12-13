@@ -1,3 +1,4 @@
+import { isReadable, knownUnits, nativeOf, readingSession, units } from './reading.ts';
 import { createRng } from './random';
 import type { Exercise, GrammarBlock, LanguagePack, Phrase } from './types';
 import { englishKey } from './answer';
@@ -83,6 +84,19 @@ export function validatePack(pack: LanguagePack): string[] {
 				e.distractors?.forEach((d) => roman(where, d));
 				if (e.distractors?.some((d) => key(d) === key(e.to.r))) problems.push(`${where}: transform distractor equals answer`);
 				break;
+			case 'letter':
+				roman(where, e.roman);
+				if (e.distractors.length < 2) problems.push(`${where}: letter needs ≥2 distractors`);
+				if (e.distractors.includes(e.dir === 'to-sound' ? e.roman : e.glyph)) problems.push(`${where}: letter distractor equals answer`);
+				break;
+			case 'read':
+				phrase(where, e.q);
+				if (e.written && !e.q.formal) problems.push(`${where}: written read without formal form`);
+				if (e.mode === 'meaning' && !e.distractors?.length) problems.push(`${where}: read-meaning without distractors`);
+				break;
+			case 'spell':
+				phrase(where, e.q);
+				break;
 			case 'dialogue':
 				e.lines.forEach((l, i) => {
 					phrase(`${where} line ${i + 1}`, l.p);
@@ -116,6 +130,36 @@ export function validatePack(pack: LanguagePack): string[] {
 		}
 	}
 	pack.phrasebook?.forEach((s) => s.items.forEach((p) => phrase(`phrasebook ${s.title}`, p)));
+
+	if (pack.reading) {
+		const glyphs = new Set<string>();
+		pack.reading.intro.forEach((b, i) => block(`reading intro[${i}]`, b));
+		pack.reading.stages.forEach((stage, i) => {
+			const where = `reading ${stage.id}`;
+			stage.notes.forEach((b, j) => block(`${where} notes[${j}]`, b));
+			for (const l of stage.letters) {
+				roman(where, l.roman);
+				if (glyphs.has(l.glyph)) problems.push(`${where}: letter ${l.glyph} introduced twice`);
+				glyphs.add(l.glyph);
+				if (!units(l.unlocks ?? l.glyph).length) problems.push(`${where}: letter ${l.glyph} unlocks nothing`);
+			}
+			const known = knownUnits(pack.reading!, i);
+			for (const w of stage.words) {
+				phrase(where, w);
+				if (stage.written && !w.formal) problems.push(`${where}: written-stage word “${w.r}” has no formal form`);
+				const n = nativeOf(pack, w, stage.written);
+				if (!isReadable(n, known)) {
+					const missing = [...new Set(units(n).filter((u) => !known.has(u)))].join(' ');
+					problems.push(`${where}: “${w.r}” (${n}) uses letters not yet taught: ${missing}`);
+				}
+			}
+			try {
+				readingSession(pack, i, createRng(7)).forEach((it, j) => exercise(`${where} session[${j}]`, it.ex));
+			} catch (err) {
+				problems.push(`${where} session threw: ${(err as Error).message}`);
+			}
+		});
+	}
 
 	// Generated drills must also be well-formed.
 	const rng = createRng(42);

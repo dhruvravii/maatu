@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { getPack } from '#lib/core/context.ts';
 	import { createRng } from '#lib/core/random.ts';
-	import { settings } from '#lib/core/settings.svelte.ts';
+	import { isScriptFirst, settings } from '#lib/core/settings.svelte.ts';
 	import { sayPhrase } from '#lib/core/voice.svelte.ts';
 	import type { ExProps } from './types';
 
@@ -47,8 +47,9 @@
 					tryPair();
 				}}
 			>
-				<span class="roman">{pack.script.formatRoman(p.r, settings.romanStyle)}</span>
-				{#if settings.showScript}<span class="kn native">{pack.script.toNative(p.r)}</span>{/if}
+				{#if isScriptFirst(pack.code)}<span class="roman kn">{pack.script.toNative(p.r)}</span>
+				{:else}<span class="roman">{pack.script.formatRoman(p.r, settings.romanStyle)}</span>
+					{#if settings.showScript}<span class="kn native">{pack.script.toNative(p.r)}</span>{/if}{/if}
 			</button>
 		{/each}
 	</div>

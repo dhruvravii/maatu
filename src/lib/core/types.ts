@@ -24,6 +24,8 @@ export interface Phrase {
 	altEn?: string[];
 	/** Optional recorded audio (path under static/). Falls back to TTS when absent. */
 	audio?: string;
+	/** This phrase is a single script letter (spaced-repetition cards for the reading course). */
+	letter?: boolean;
 }
 
 export interface VocabItem extends Phrase {
@@ -77,6 +79,26 @@ export type Exercise = ExerciseBase &
 		  }
 		| { kind: 'transform'; from: Phrase; to: Phrase; task: string; distractors?: string[] }
 		| { kind: 'dialogue'; title: string; setting?: string; lines: DialogueLine[] }
+		// Reading exercises: the prompt is native script only.
+		| {
+				kind: 'letter';
+				glyph: string;
+				roman: string;
+				/** to-sound: see the glyph, pick its sound. to-glyph: hear/see the sound, pick the glyph. */
+				dir: 'to-sound' | 'to-glyph';
+				/** Other glyphs (to-glyph) or romanizations (to-sound). */
+				distractors: string[];
+		  }
+		| {
+				kind: 'read';
+				q: Phrase;
+				/** meaning: pick the English. transcribe: type how it sounds. */
+				mode: 'meaning' | 'transcribe';
+				distractors?: string[];
+				/** Read the written/formal form (`q.formal`) instead of the spoken one. */
+				written?: boolean;
+		  }
+		| { kind: 'spell'; q: Phrase; /** Extra grapheme tiles to choose from. */ extra?: string[] }
 	);
 
 export interface DialogueLine {
@@ -189,10 +211,43 @@ export interface ScriptSystem {
 	alphabet?: { title: string; rows: { native: string; roman: string; hint: string }[] }[];
 }
 
+// ---------------------------------------------------------------------------
+// Reading course (optional per pack)
+// ---------------------------------------------------------------------------
+
+export interface ReadingLetter {
+	/** What is shown, e.g. "க" or a vowel sign on a carrier "கா". */
+	glyph: string;
+	roman: string;
+	hint: string;
+	/** Code points this item unlocks for reading (defaults to those of `glyph`). */
+	unlocks?: string;
+	example?: Phrase;
+}
+
+export interface ReadingStage {
+	id: string;
+	title: string;
+	subtitle: string;
+	notes: GrammarBlock[];
+	letters: ReadingLetter[];
+	/** Practice words; each must be readable with the letters of this and earlier stages. */
+	words: Phrase[];
+	/** The stage practises the written/formal register (signs, notices): read `formal`. */
+	written?: boolean;
+}
+
+export interface ReadingCourse {
+	intro: GrammarBlock[];
+	stages: ReadingStage[];
+}
+
 export interface SpeechFallback {
 	lang: string;
 	label: string;
 	convert(native: string): string;
+	/** Preferred when present: convert from the romanization (keeps information the script drops). */
+	convertRoman?(roman: string): string;
 }
 
 export interface Resource {
@@ -223,4 +278,6 @@ export interface LanguagePack {
 	resources: Resource[];
 	/** Phrasebook sections for quick lookup (survival phrases). */
 	phrasebook?: { title: string; items: Phrase[] }[];
+	/** A script-reading course alongside the spoken course. */
+	reading?: ReadingCourse;
 }

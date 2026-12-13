@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { progressFor } from '#lib/core/progress.svelte.ts';
+	import { completedStage } from '#lib/core/reading.ts';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -32,6 +33,19 @@
 			<strong>{next.lesson.title}</strong>
 			<span class="small muted">{next.unit.title}</span>
 			<span class="btn primary">Start lesson</span>
+		</a>
+	{/if}
+
+	{#if pack.reading}
+		{@const read = completedStage(pack, progress.data.lessons) + 1}
+		{@const shown = pack.reading.stages.slice(0, read + 1).findLast((s) => s.letters.length) ?? pack.reading.stages[0]}
+		<a class="card reading" href={resolve('/[lang]/read', { lang })}>
+			<span class="kn glyphs">{shown.letters.slice(0, 4).map((l) => l.glyph).join(' ')}</span>
+			<span class="grow">
+				<strong>Learn to read {pack.script.name}</strong>
+				<span class="small muted">{read}/{pack.reading.stages.length} stages · letters, words, then real signs</span>
+			</span>
+			<span class="go">›</span>
 		</a>
 	{/if}
 
@@ -109,6 +123,30 @@
 	}
 	.cta .btn {
 		margin-top: 8px;
+	}
+	.reading {
+		display: flex;
+		align-items: center;
+		gap: 14px;
+		text-decoration: none;
+		color: inherit;
+	}
+	.glyphs {
+		font-size: 1.6rem;
+		color: var(--accent);
+		flex: none;
+		max-width: 40%;
+		overflow: hidden;
+		white-space: nowrap;
+	}
+	.grow {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+	}
+	.go {
+		font-size: 1.5rem;
+		color: var(--ink-3);
 	}
 	.quick {
 		display: grid;

@@ -1,7 +1,7 @@
 <script lang="ts">
 	// A full phrase: script, romanization, English, plus optional formal form and literal gloss.
 	import { getPack } from '#lib/core/context.ts';
-	import { settings } from '#lib/core/settings.svelte.ts';
+	import { isScriptFirst, settings } from '#lib/core/settings.svelte.ts';
 	import type { Phrase } from '#lib/core/types.ts';
 	import AudioButton from './AudioButton.svelte';
 
@@ -13,6 +13,8 @@
 	}: { phrase: Phrase; size?: 'sm' | 'md' | 'lg'; hideEnglish?: boolean; hideTarget?: boolean } = $props();
 	const pack = getPack();
 	let showLit = $state(false);
+	let showRoman = $state(false);
+	const sf = $derived(isScriptFirst(pack.code));
 	const native = $derived(phrase.n ?? pack.script.toNative(phrase.r));
 </script>
 
@@ -21,8 +23,14 @@
 		<div class="row top">
 			<AudioButton {phrase} size={size === 'lg' ? 'md' : 'sm'} />
 			<div class="texts">
-				<div class="roman">{pack.script.formatRoman(phrase.r, settings.romanStyle)}</div>
-				{#if settings.showScript}<div class="native kn">{native}</div>{/if}
+				{#if sf}
+					<div class="roman kn">{native}</div>
+					{#if showRoman}<div class="native">{pack.script.formatRoman(phrase.r, settings.romanStyle)}</div>
+					{:else}<button class="linkish" onclick={() => (showRoman = true)}>show romanization</button>{/if}
+				{:else}
+					<div class="roman">{pack.script.formatRoman(phrase.r, settings.romanStyle)}</div>
+					{#if settings.showScript}<div class="native kn">{native}</div>{/if}
+				{/if}
 			</div>
 			{#if size === 'lg'}<AudioButton {phrase} size="sm" slow />{/if}
 		</div>

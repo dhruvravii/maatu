@@ -1,6 +1,23 @@
 # Maatu (ಮಾತು, “speech”)
 
-A spoken-first language course. It works on phones and can be installed on an iPhone like an app. The first course is **colloquial Kannada** as spoken in Bengaluru/Mysuru, with the written standard shown alongside as “formal”.
+A spoken-first language course. It works on phones and can be installed on an iPhone like an app.
+
+| Course | Spoken course | Reading course |
+|---|---|---|
+| **Kannada** (ಕನ್ನಡ) | 18 units · 423 exercises · 8 drills | script shown alongside |
+| **Tamil** (தமிழ்) | 13 units · 294 exercises · 8 drills | 7 stages: letters → words → real signs |
+
+Each course teaches the colloquial language first, with the written standard shown as “formal”.
+
+## Tamil reading course
+
+The reading course sits alongside the spoken course and works for any language that defines one; Tamil has one.
+
+- **Seven stages:** vowels and first consonants (அ ஆ ப ம), the i/u signs, then e/ai, o and the two n's, the distinctively Tamil sounds (ழ ள ற), borrowed letters (ஜ ஷ ஸ ஹ ஃ), and finally **real written Tamil** (signs, notices, written verb forms) with the spoken equivalent shown after each answer.
+- **Practice words use only letters you've learned.** The test suite enforces this.
+- **Exercises:** recognise a letter (glyph → sound, sound → glyph), read a word in script only (meaning, or type how it sounds), and spell a word from letter tiles.
+- **Letters join the Review deck.** Once you've learned a word's letters, Review sometimes shows it in script only.
+- **"Script first"** (per language, in Settings or on the Reading page) shows native script instead of romanization in every lesson, with romanization on tap.
 
 ## What's in the Kannada course
 
@@ -46,6 +63,8 @@ src/lib/core/            language-agnostic engine
   session.ts             builds lesson / review / drill sessions
   speech.ts, voice.*.ts  TTS + recognition with fallbacks
   progress.svelte.ts     per-language progress in localStorage
+  reading.ts             reading-course engine: readable-word filtering, reading sessions
+  authoring.ts           helpers for writing content (p, say, build, dialogue, …)
   validate.ts            static checks over any language pack
 src/lib/components/      generic UI: one component per exercise kind, the session runner, phrase display
 src/lib/languages/
@@ -58,6 +77,7 @@ src/lib/languages/
     paradigms.ts         reference tables built on the engines
     units/*.ts           the curriculum (data, written with helpers from units/helpers.ts)
     resources.ts         textbooks and the phrasebook
+  ta/                    Tamil — same layout, plus reading.ts (the reading course)
 src/routes/[lang]/...    pages, all driven by the active pack
 ```
 
@@ -74,6 +94,7 @@ say(p('naanu naaLe bartiini', 'I will come tomorrow', { formal: 'naanu naaLe bar
    - `units`: notes plus lessons of exercises (`kn/units/helpers.ts` is reusable).
    - `drills` and `paradigms`: optional generators and reference tables, usually backed by a small grammar engine like `kn/grammar/`.
    - `speechLang` (BCP-47) and optionally `speechFallback`.
+   - `reading` (optional): stages of letters plus practice words, which switches on the Reading course.
 2. Add the pack to `src/lib/languages/index.ts`.
 3. Run `npm test`. `languages.test.ts` validates every registered pack: well-formed exercises, answers present among options, romanization the script can map, resolvable cross-references, and generated drills that don't throw.
 

@@ -12,7 +12,10 @@ export function sayPhrase(pack: LanguagePack, ph: Pick<Phrase, 'r' | 'n' | 'audi
 		return;
 	}
 	const native = ph.n ?? pack.script.toNative(ph.r);
-	voice.status = speak(native, { lang: pack.speechLang, rate, fallback: pack.speechFallback });
+	// A roman-aware fallback gets the romanization (unless only a raw glyph was given).
+	const fb = pack.speechFallback;
+	const fallback = fb?.convertRoman && !ph.n ? { ...fb, convert: () => fb.convertRoman!(ph.r) } : fb;
+	voice.status = speak(native, { lang: pack.speechLang, rate, fallback });
 }
 
 export function checkVoice(pack: LanguagePack): VoiceStatus {

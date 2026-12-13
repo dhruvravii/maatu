@@ -14,7 +14,7 @@ export default defineConfig({
 			// "Add to Home Screen") without server-side rewrites.
 			router: { type: 'hash' },
 			// GitHub Pages serves the site from /<repo>; CI sets BASE_PATH.
-			paths: { base: process.env.BASE_PATH ?? '' }
+			paths: { base: (process.env.BASE_PATH ?? '') as '' | `/${string}` }
 		})
 	],
 	test: {

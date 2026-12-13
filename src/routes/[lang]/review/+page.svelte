@@ -4,6 +4,7 @@
 	import SessionRunner from '#lib/components/SessionRunner.svelte';
 	import { progressFor } from '#lib/core/progress.svelte.ts';
 	import { createRng } from '#lib/core/random.ts';
+	import { completedStage, knownUnits } from '#lib/core/reading.ts';
 	import { reviewSession, type SessionItem } from '#lib/core/session.ts';
 	import { settings } from '#lib/core/settings.svelte.ts';
 	import type { PageProps } from './$types';
@@ -19,7 +20,9 @@
 		const cards = extra
 			? rng.sample(Object.values(progress.data.cards).sort((a, b) => a.interval - b.interval).slice(0, 40), settings.sessionLength)
 			: progress.due;
-		items = reviewSession(pack, cards, rng, settings.sessionLength);
+		const stage = completedStage(pack, progress.data.lessons);
+		const known = pack.reading && stage >= 0 ? knownUnits(pack.reading, stage) : undefined;
+		items = reviewSession(pack, cards, rng, settings.sessionLength, known);
 	}
 	const home = () => goto(resolve('/[lang]', { lang: pack.code }));
 </script>

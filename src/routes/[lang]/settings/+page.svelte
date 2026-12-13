@@ -31,6 +31,7 @@
 		<h2>Display</h2>
 		<label class="row"><input type="checkbox" bind:checked={settings.showScript} /> Show {pack.script.name} script</label>
 		<label class="row"><input type="checkbox" bind:checked={settings.showFormal} /> Show formal / written forms</label>
+		<label class="row"><input type="checkbox" bind:checked={settings.scriptFirst[pack.code]} /> Script first: {pack.script.name} script instead of romanization (tap to reveal)</label>
 		<div>
 			<p class="small muted">Romanization</p>
 			{#each pack.script.romanStyles as s (s.id)}
