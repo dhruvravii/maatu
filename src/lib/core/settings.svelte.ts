@@ -11,6 +11,10 @@ export interface Settings {
 	sessionLength: number;
 	/** Per language: show native script prominently and hide romanization until tapped. */
 	scriptFirst: Record<string, boolean>;
+	/** Conversation practice: other speakers are audio-only until revealed. */
+	listenOnly: boolean;
+	/** Conversation practice: say your line from the English, without choices. */
+	answerFromMemory: boolean;
 }
 
 const KEY = 'maatu:settings';
@@ -22,7 +26,9 @@ const defaults: Settings = {
 	autoplay: true,
 	useMic: true,
 	sessionLength: 15,
-	scriptFirst: {}
+	scriptFirst: {},
+	listenOnly: false,
+	answerFromMemory: false
 };
 
 export const settings: Settings = $state(typeof localStorage === 'undefined' ? defaults : load(KEY, defaults));

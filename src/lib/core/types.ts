@@ -111,6 +111,19 @@ export interface DialogueLine {
 
 export type ExerciseKind = Exercise['kind'];
 
+export type Dialogue = Extract<Exercise, { kind: 'dialogue' }>;
+
+/** A conversation for the practice library. */
+export interface Conversation {
+	id: string;
+	/** Grouping on the library page ("Out and about", "Film-style"…). */
+	theme: string;
+	level: 1 | 2 | 3;
+	dialogue: Dialogue;
+	/** Short attributions for quoted film lines, shown with the scene. */
+	credits?: string[];
+}
+
 // ---------------------------------------------------------------------------
 // Curriculum
 // ---------------------------------------------------------------------------
@@ -280,4 +293,6 @@ export interface LanguagePack {
 	phrasebook?: { title: string; items: Phrase[] }[];
 	/** A script-reading course alongside the spoken course. */
 	reading?: ReadingCourse;
+	/** Extra role-play conversations (unit dialogues are added to the library automatically). */
+	conversations?: Conversation[];
 }

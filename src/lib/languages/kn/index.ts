@@ -1,5 +1,6 @@
 import type { LanguagePack } from '#lib/core/types.ts';
 import { devanagariFallback, kannadaScript } from './script';
+import { conversations, talkDrill } from './conversations.ts';
 import { drills } from './drills';
 import { paradigms } from './paradigms';
 import { phrasebook, resources } from './resources';
@@ -37,7 +38,8 @@ export const kannada: LanguagePack = {
 		relatives,
 		realLife
 	],
-	drills,
+	drills: [...drills, talkDrill],
+	conversations,
 	paradigms,
 	resources,
 	phrasebook

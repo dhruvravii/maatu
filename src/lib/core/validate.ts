@@ -1,4 +1,5 @@
 import { isReadable, knownUnits, nativeOf, readingSession, units } from './reading.ts';
+import { conversationLibrary } from './conversations.ts';
 import { createRng } from './random';
 import type { Exercise, GrammarBlock, LanguagePack, Phrase } from './types';
 import { englishKey } from './answer';
@@ -159,6 +160,14 @@ export function validatePack(pack: LanguagePack): string[] {
 				problems.push(`${where} session threw: ${(err as Error).message}`);
 			}
 		});
+	}
+
+	const talkIds = new Set<string>();
+	for (const c of conversationLibrary(pack)) {
+		if (talkIds.has(c.id)) problems.push(`duplicate conversation id ${c.id}`);
+		talkIds.add(c.id);
+		if (!c.dialogue.lines.some((l) => l.you)) problems.push(`conversation ${c.id}: no learner turns`);
+		exercise(`conversation ${c.id}`, c.dialogue);
 	}
 
 	// Generated drills must also be well-formed.

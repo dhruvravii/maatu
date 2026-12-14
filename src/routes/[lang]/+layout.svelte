@@ -3,6 +3,7 @@
 	import { page } from '$app/state';
 	import { setPack } from '#lib/core/context.ts';
 	import { persistSettings, settings } from '#lib/core/settings.svelte.ts';
+	import { ui } from '#lib/core/ui.svelte.ts';
 	import { voice } from '#lib/core/voice.svelte.ts';
 	import type { LayoutProps } from './$types';
 
@@ -17,14 +18,12 @@
 		persistSettings();
 	});
 
-	const inSession = $derived(
-		['/[lang]/lesson/[lesson]', '/[lang]/review', '/[lang]/practice/[drill]', '/[lang]/unit/[unit]/dialogue', '/[lang]/read/[stage]'].includes(page.route.id ?? '')
-	);
+	const inSession = $derived(ui.inSession);
 
 	const tabs = $derived([
 		{ href: resolve('/[lang]', { lang }), label: 'Learn', icon: 'M4 19V6a2 2 0 0 1 2-2h12v15H6a2 2 0 0 0-2 2zm0 0a2 2 0 0 0 2 2h12', match: ['/[lang]', '/[lang]/unit/[unit]', '/[lang]/read'] },
 		{ href: resolve('/[lang]/review', { lang }), label: 'Review', icon: 'M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5', match: ['/[lang]/review'] },
-		{ href: resolve('/[lang]/practice', { lang }), label: 'Drills', icon: 'M13 3 4 14h7l-1 7 9-11h-7l1-7z', match: ['/[lang]/practice'] },
+		{ href: resolve('/[lang]/practice', { lang }), label: 'Drills', icon: 'M13 3 4 14h7l-1 7 9-11h-7l1-7z', match: ['/[lang]/practice', '/[lang]/practice/[drill]', '/[lang]/talk', '/[lang]/talk/[id]'] },
 		{ href: resolve('/[lang]/reference', { lang }), label: 'Grammar', icon: 'M4 5h16M4 10h16M4 15h10M4 20h7', match: ['/[lang]/reference'] },
 		{ href: resolve('/[lang]/more', { lang }), label: 'More', icon: 'M5 12h.01M12 12h.01M19 12h.01', match: ['/[lang]/more', '/[lang]/phrasebook', '/[lang]/script', '/[lang]/resources', '/[lang]/settings'] }
 	]);

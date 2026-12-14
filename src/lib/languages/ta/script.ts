@@ -97,6 +97,13 @@ export function toNative(roman: string): string {
 			out += VOWELS[t][0];
 			prevGlyph = '';
 		} else if (kind === 'c') {
+			// Word-final "ng" (English loans: miiTTing, sTraang) is written ங், not ங்க்.
+			if (t === 'n' && toks[i + 1]?.t === 'g' && (!toks[i + 2] || toks[i + 2].kind === 'other')) {
+				out += 'ங' + PULLI;
+				prevGlyph = 'ங';
+				i++;
+				continue;
+			}
 			const g = consonant(toks, i, prevGlyph);
 			out += g;
 			prevGlyph = g;

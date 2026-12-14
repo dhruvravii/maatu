@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { settings } from '#lib/core/settings.svelte.ts';
 	import type { Exercise } from '#lib/core/types.ts';
 	import Build from './Build.svelte';
 	import Dialogue from './Dialogue.svelte';
@@ -14,7 +15,11 @@
 	import TypeAnswer from './TypeAnswer.svelte';
 	import type { ExResult } from './types';
 
-	let { ex, onresult }: { ex: Exercise; onresult: (r: ExResult) => void } = $props();
+	let {
+		ex,
+		onresult,
+		conversationModes = false
+	}: { ex: Exercise; onresult: (r: ExResult) => void; conversationModes?: boolean } = $props();
 </script>
 
 {#if ex.kind === 'mcq'}<Mcq {ex} {onresult} />
@@ -25,7 +30,12 @@
 {:else if ex.kind === 'match'}<Match {ex} {onresult} />
 {:else if ex.kind === 'fill'}<Fill {ex} {onresult} />
 {:else if ex.kind === 'transform'}<Transform {ex} {onresult} />
-{:else if ex.kind === 'dialogue'}<Dialogue {ex} {onresult} />
+{:else if ex.kind === 'dialogue'}<Dialogue
+		{ex}
+		{onresult}
+		recall={conversationModes && settings.answerFromMemory}
+		listenOnly={conversationModes && settings.listenOnly}
+	/>
 {:else if ex.kind === 'letter'}<Letter {ex} {onresult} />
 {:else if ex.kind === 'read'}<Read {ex} {onresult} />
 {:else if ex.kind === 'spell'}<Spell {ex} {onresult} />

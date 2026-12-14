@@ -1,5 +1,7 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { getPack } from '#lib/core/context.ts';
+	import { ui } from '#lib/core/ui.svelte.ts';
 	import type { SessionItem } from '#lib/core/session.ts';
 	import ExerciseView from './exercises/ExerciseView.svelte';
 	import type { ExResult } from './exercises/types';
@@ -16,16 +18,27 @@
 		items,
 		onclose,
 		onfinish,
-		ongrade
+		ongrade,
+		conversationModes = false
 	}: {
 		items: SessionItem[];
 		onclose: () => void;
 		onfinish: (s: SessionSummary) => void;
 		/** Called once per item on its first attempt (used for spaced repetition). */
 		ongrade?: (item: SessionItem, r: ExResult) => void;
+		/** Apply the listen-only / answer-from-memory settings to dialogues. */
+		conversationModes?: boolean;
 	} = $props();
 
 	const pack = getPack();
+
+	// The tab bar hides only while a session is actually on screen (not on the page around it).
+	onMount(() => {
+		ui.inSession = true;
+		return () => {
+			ui.inSession = false;
+		};
+	});
 	// A runner instance serves one session; callers re-create it for a new one.
 	// Each entry: the item plus whether it's a retry. Wrong answers are queued again at the end, once.
 	// svelte-ignore state_referenced_locally
@@ -90,7 +103,7 @@
 		<main class="body">
 			{#if current.retry}<div class="chip retry">Second try</div>{/if}
 			{#key runKey}
-				<ExerciseView ex={current.item.ex} {onresult} />
+				<ExerciseView ex={current.item.ex} {onresult} {conversationModes} />
 			{/key}
 		</main>
 

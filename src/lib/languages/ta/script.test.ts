@@ -56,6 +56,9 @@ describe('tamil spelling rules', () => {
 		['avanooDa', 'அவனோட'],
 		['kuuDa', 'கூட'],
 		['aafiiSukku', 'ஆஃபீஸுக்கு'],
-		['appuRam', 'அப்புறம்']
+		['appuRam', 'அப்புறம்'],
+		['miiTTing', 'மீட்டிங்'],
+		['enga', 'எங்க'],
+		['saravaNan', 'சரவணன்']
 	])('%s → %s', (r, n) => expect(toNative(r)).toBe(n));
 });
